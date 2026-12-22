@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPP Profit Simulator</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5f8;
+  color: #172033;
+  padding: 30px 15px;
+}
+
+.container {
+  max-width: 1050px;
+  margin: auto;
+}
+
+header {
+  margin-bottom: 25px;
+}
+
+header h1 {
+  font-size: 28px;
+  margin: 12px 0;
+}
+
+header p {
+  color: #64748b;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.brand {
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.panel h2 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.description {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 22px;
+}
+
+.field {
+  margin-bottom: 17px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 7px;
+  color: #475569;
+}
+
+.field input {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  outline: none;
+  font-size: 14px;
+}
+
+.field input:focus {
+  border-color: #2563eb;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px;
+}
+
+.result-row span {
+  color: #64748b;
+}
+
+.highlight {
+  background: #eff6ff;
+  padding: 14px;
+  border-radius: 7px;
+  margin: 15px 0;
+  color: #1d4ed8;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.summary {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 24px;
+  margin-top: 20px;
+}
+
+.profit-card {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 25px;
+  border-radius: 9px;
+  margin: 20px 0;
+}
+
+.profit-card p {
+  color: #166534;
+  font-size: 13px;
+}
+
+.profit-card h1 {
+  color: #15803d;
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.summary-grid span {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.summary-grid strong {
+  font-size: 17px;
+}
+
+.formula {
+  background: #f8fafc;
+  padding: 18px;
+  border-radius: 8px;
+  margin-top: 25px;
+}
+
+.formula p {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+
+button {
+  padding: 12px 18px;
+  margin-top: 20px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #f1f5f9;
+}
+
+.negative {
+  color: #dc2626 !important;
+}
+
+footer {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 30px;
+}
+
+@media(max-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div class="brand">MPP / FINANCIAL TOOLS</div>
+  <h1>Bulk Purchase Simulator</h1>
+  <p>
+    Experiment with procurement discounts, customer pricing
+    and transaction costs to calculate MPP profitability.
+  </p>
+</header>
+
+<div class="grid">
+
+  <!-- PROCUREMENT -->
+
+  <section class="panel">
+    <h2>01. Procurement variables</h2>
+    <p class="description">Vendor pricing and purchase volume</p>
+
+    <div class="field">
+      <label>Retail product price (₦)</label>
+      <input type="number" id="retail" value="500000" min="0">
+    </div>
+
+    <div class="field">
+      <label>Vendor discount (%)</label>
+      <input type="number" id="discount" value="16" min="0" max="100" step="0.1">
+    </div>
+
+    <div class="field">
+      <label>Number of purchases</label>
+      <input type="number" id="quantity" value="100" min="0" step="1">
+    </div>
+
+    <div class="highlight">
+      <span>Negotiated unit price</span>
+      <strong id="bulkPrice">₦420,000</strong>
+    </div>
+
+    <div class="result-row">
+      <span>Total procurement cost</span>
+      <strong id="procurementCost"></strong>
+    </div>
+  </section>
+
+  <!-- CUSTOMER PRICING -->
+
+  <section class="panel">
+    <h2>02. Customer pricing</h2>
+    <p class="description">What customers pay MPP</p>
+
+    <div class="field">
+      <label>MPP selling price (₦)</label>
+      <input type="number" id="selling" value="465000" min="0">
+    </div>
+
+    <div class="field">
+      <label>Customer service charge (₦)</label>
+      <input type="number" id="customerFee" value="3000" min="0">
+    </div>
+
+    <div class="field">
+      <label>Delivery charge (₦)</label>
+      <input type="number" id="delivery" value="8000" min="0">
+    </div>
+
+    <div class="field">
+      <label>Actual delivery cost (₦)</label>
+      <input type="number" id="deliveryCost" value="8000" min="0">
+    </div>
+
+    <div class="highlight">
+      <span>Total payment per customer</span>
+      <strong id="customerPayment"></strong>
+    </div>
+
+    <div class="result-row">
+      <span>Customer savings per unit</span>
+      <strong id="savings"></strong>
+    </div>
+
+    <div class="result-row">
+      <span>Customer savings (%)</span>
+      <strong id="savingPercent"></strong>
+    </div>
+  </section>
+
+  <!-- REVENUE -->
+
+  <section class="panel">
+    <h2>03. MPP revenue</h2>
+    <p class="description">Revenue streams</p>
+
+    <div class="field">
+      <label>Vendor service charge (%)</label>
+      <input type="number" id="vendorFee" value="1" min="0" step="0.1">
+    </div>
+
+    <div class="result-row">
+      <span>Procurement margin</span>
+      <strong id="procurementMargin"></strong>
+    </div>
+
+    <div class="result-row">
+      <span>Customer service revenue</span>
+      <strong id="customerRevenue"></strong>
+    </div>
+
+    <div class="result-row">
+      <span>Vendor service revenue</span>
+      <strong id="vendorRevenue"></strong>
+    </div>
+
+    <div class="result-row">
+      <span>Delivery margin</span>
+      <strong id="deliveryMargin"></strong>
+    </div>
+  </section>
+
+  <!-- PAYMENT GATEWAY -->
+
+  <section class="panel">
+    <h2>04. Payment gateway</h2>
+    <p class="description">Paystack transaction charges</p>
+
+    <div class="field">
+      <label>Percentage fee (%)</label>
+      <input type="number" id="gatewayRate" value="1.5" min="0" step="0.1">
+    </div>
+
+    <div class="field">
+      <label>Fixed transaction fee (₦)</label>
+      <input type="number" id="gatewayFixed" value="100" min="0">
+    </div>
+
+    <div class="field">
+      <label>Transaction fee cap (₦)</label>
+      <input type="number" id="gatewayCap" value="2000" min="0">
+    </div>
+
+    <div class="highlight">
+      <span>Gateway fee per transaction</span>
+      <strong id="gatewayPer"></strong>
+    </div>
+
+    <div class="result-row">
+      <span>Total gateway fees</span>
+      <strong id="gatewayTotal"></strong>
+    </div>
+  </section>
+
+</div>
+
+<!-- FINAL SUMMARY -->
+
+<section class="summary">
+
+  <h2>05. Financial summary</h2>
+
+  <div class="profit-card">
+    <p>Estimated MPP contribution</p>
+    <h1 id="profit">₦0</h1>
+    <p id="profitPer">₦0 per purchase</p>
+  </div>
+
+  <div class="summary-grid">
+
+    <div>
+      <span>Total customer collections</span>
+      <strong id="collections"></strong>
+    </div>
+
+    <div>
+      <span>Total procurement cost</span>
+      <strong id="procurementTotal"></strong>
+    </div>
+
+    <div>
+      <span>Revenue before gateway fees</span>
+      <strong id="revenue"></strong>
+    </div>
+
+    <div>
+      <span>Payment processing fees</span>
+      <strong id="gatewayExpense"></strong>
+    </div>
+
+  </div>
+
+  <div class="formula">
+    <strong>Profit calculation</strong>
+    <p>
+      Procurement margin + Customer charges +
+      Vendor charges + Delivery margin − Gateway fees
+    </p>
+    <h2 id="formulaResult"></h2>
+  </div>
+
+  <button onclick="resetCalculator()">Reset calculator</button>
+
+</section>
+
+<footer>
+  MPP FINANCIAL SIMULATOR · ILLUSTRATIVE ESTIMATES
+  <p>Excludes taxes, salaries, refunds and other operating expenses.</p>
+</footer>
+
+</div>
+
+<script>
+
+const ids = [
+  "retail", "discount", "quantity", "selling",
+  "customerFee", "delivery", "deliveryCost",
+  "vendorFee", "gatewayRate", "gatewayFixed", "gatewayCap"
+];
+
+const defaults = {
+  retail: 500000,
+  discount: 16,
+  quantity: 100,
+  selling: 465000,
+  customerFee: 3000,
+  delivery: 8000,
+  deliveryCost: 8000,
+  vendorFee: 1,
+  gatewayRate: 1.5,
+  gatewayFixed: 100,
+  gatewayCap: 2000
+};
+
+const get = id => Number(document.getElementById(id).value) || 0;
+
+const format = value =>
+  "₦" + Math.round(value).toLocaleString("en-NG");
+
+const display = (id, value) => {
+  document.getElementById(id).textContent = format(value);
+};
+
+function calculate() {
+
+  const retail = get("retail");
+  const discount = Math.min(100, get("discount"));
+  const quantity = Math.floor(get("quantity"));
+
+  const selling = get("selling");
+  const customerFee = get("customerFee");
+  const delivery = get("delivery");
+  const deliveryCost = get("deliveryCost");
+
+  const vendorFee = get("vendorFee");
+
+  const gatewayRate = get("gatewayRate");
+  const gatewayFixed = get("gatewayFixed");
+  const gatewayCap = get("gatewayCap");
+
+  // 1. Procurement
+
+  const bulkPrice = retail * (1 - discount / 100);
+
+  const procurementCost = bulkPrice * quantity;
+
+  // 2. Customer pricing
+
+  const customerPayment = selling + customerFee + delivery;
+
+  const collections = customerPayment * quantity;
+
+  // 3. Payment gateway
+
+  const gatewayPer = Math.min(
+    gatewayCap,
+    customerPayment * gatewayRate / 100 +
+    (customerPayment < 2500 ? 0 : gatewayFixed)
+  );
+
+  const gatewayTotal = gatewayPer * quantity;
+
+  // 4. Revenue
+
+  const procurementMargin =
+    (selling - bulkPrice) * quantity;
+
+  const customerRevenue = customerFee * quantity;
+
+  const vendorRevenue =
+    bulkPrice * quantity * vendorFee / 100;
+
+  const deliveryMargin =
+    (delivery - deliveryCost) * quantity;
+
+  const revenue =
+    procurementMargin +
+    customerRevenue +
+    vendorRevenue +
+    deliveryMargin;
+
+  // 5. Final contribution
+
+  const profit = revenue - gatewayTotal;
+
+  const profitPer = quantity > 0
+    ? profit / quantity
+    : 0;
+
+  // Customer savings
+
+  const savings = retail - selling;
+
+  const savingPercent = retail > 0
+    ? savings / retail * 100
+    : 0;
+
+  // Display
+
+  display("bulkPrice", bulkPrice);
+  display("procurementCost", procurementCost);
+
+  display("customerPayment", customerPayment);
+  display("savings", savings);
+
+  document.getElementById("savingPercent").textContent =
+    savingPercent.toFixed(2) + "%";
+
+  display("procurementMargin", procurementMargin);
+  display("customerRevenue", customerRevenue);
+  display("vendorRevenue", vendorRevenue);
+  display("deliveryMargin", deliveryMargin);
+
+  display("gatewayPer", gatewayPer);
+  display("gatewayTotal", gatewayTotal);
+
+  display("profit", profit);
+  display("profitPer", profitPer);
+
+  display("collections", collections);
+  display("procurementTotal", procurementCost);
+  display("revenue", revenue);
+  display("gatewayExpense", gatewayTotal);
+  display("formulaResult", profit);
+
+  document.getElementById("profit").classList.toggle(
+    "negative", profit < 0
+  );
+}
+
+function resetCalculator() {
+  ids.forEach(id => {
+    document.getElementById(id).value = defaults[id];
+  });
+
+  calculate();
+}
+
+// Recalculate whenever an input changes
+
+ids.forEach(id => {
+  document.getElementById(id).addEventListener(
+    "input", calculate
+  );
+});
+
+calculate();
+
+</script>
+
+</body>
+</html>
